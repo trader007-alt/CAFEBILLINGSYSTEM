@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>The Daily Grind · Cafe Billing System</title>
+    <!-- Google Fonts & simple reset -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3eee8;
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #2c241a;
+        }
+
+        /* main container */
+        .cafe-app {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2d9d0;
+            padding-bottom: 1rem;
+        }
+        .title h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #3b2a1f, #7f5e3a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .title p {
+            font-size: 0.85rem;
+            color: #7c6b58;
+            margin-top: 0.3rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .action-buttons button {
+            background: white;
+            border: 1px solid #ddd0c0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: #4a3724;
+        }
+        .action-buttons button:hover {
+            background: #e9dfd4;
+            border-color: #b59573;
+            transform: translateY(-1px);
+        }
+
+        /* two column layout */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        /* left: menu panel */
+        .menu-panel {
+            flex: 2;
+            min-width: 260px;
+            background: #fffefc;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #ede5db;
+        }
+        .menu-category {
+            margin-bottom: 1.8rem;
+        }
+        .menu-category h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-left: 4px solid #c68642;
+            padding-left: 0.75rem;
+            margin-bottom: 1rem;
+            color: #3c2c1c;
+        }
+        .items-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .menu-item {
+            background: #faf7f2;
+            border-radius: 1.2rem;
+            padding: 0.7rem 1rem;
+            flex: 1 0 140px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ebe1d6;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        .menu-item:hover {
+            background: #f4ece2;
+            border-color: #c8aa85;
+            transform: scale(0.98);
+        }
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .item-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .item-price {
+            font-size: 0.75rem;
+            color: #a77f55;
+            font-weight: 500;
+        }
+        .item-add {
+            background: #d9c7b2;
+            border-radius: 40px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #3a2a1b;
+        }
+
+        /* right: billing panel */
+        .billing-panel {
+            flex: 1.4;
+            min-width: 320px;
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+            border: 1px solid #ede5db;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .order-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .order-header span {
+            font-size: 0.8rem;
+            background: #f1ebe4;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            color: #6f543a;
+        }
+        .cart-items {
+            max-height: 320px;
+            overflow-y: auto;
+            border-top: 1px solid #f0e7df;
+            border-bottom: 1px solid #f0e7df;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed #f0e2d4;
+        }
+        .cart-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            flex: 2;
+        }
+        .cart-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .cart-price {
+            font-size: 0.75rem;
+            color: #9b7a5a;
+        }
+        .cart-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .cart-qty {
+            font-weight: 600;
+            min-width: 24px;
+            text-align: center;
+        }
+        .qty-btn {
+            background: #f3ede7;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #5c3f26;
+        }
+        .qty-btn:hover {
+            background: #e3d5c8;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #b87c5a;
+            margin-left: 0.3rem;
+            opacity: 0.7;
+        }
+        .remove-btn:hover {
+            opacity: 1;
+            color: #c1472e;
+        }
+        .totals {
+            background: #fbf8f3;
+            border-radius: 1.5rem;
+            padding: 1rem;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+        .grand-total {
+            font-weight: 800;
+            font-size: 1.3rem;
+            border-top: 2px dotted #dccdbd;
+            margin-top: 0.5rem;
+            padding-top: 0.7rem;
+            color: #2b4f2b;
+        }
+        .tax-note {
+            font-size: 0.7rem;
+            color: #9c8872;
+            text-align: right;
+        }
+        .bill-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .btn-primary {
+            background: #2c5e2a;
+            border: none;
+            color: white;
+            padding: 0.8rem 0;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex: 1;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary:hover {
+            background: #1e481c;
+            transform: scale(0.98);
+        }
+        .btn-secondary {
+            background: #f0e3d8;
+            border: none;
+            color: #5a3e28;
+            padding: 0.8rem 0;
+            border-radius: 3rem;
+            font-weight: 500;
+            flex: 1;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-secondary:hover {
+            background: #e5d4c4;
+        }
+        .receipt-area {
+            background: #fef7ef;
+            border-radius: 1.2rem;
+            padding: 0.9rem;
+            margin-top: 0.2rem;
+            font-size: 0.75rem;
+            border: 1px solid #ece0d2;
+            font-family: monospace;
+            white-space: pre-line;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .receipt-area h4 {
+            font-family: 'Inter', monospace;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #b7a68b;
+        }
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .menu-item { flex: 1 0 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="cafe-app">
+    <div class="header">
+        <div class="title">
+            <h1>☕ The Daily Grind</h1>
+            <p>Artisan coffee & bites — Billing terminal</p>
+        </div>
+        <div class="action-buttons">
+            <button id="clearOrderBtn">🗑️ Clear order</button>
+            <button id="sampleOrderBtn">🍰 Sample order</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- MENU SECTION -->
+        <div class="menu-panel" id="menuPanel">
+            <!-- categories will be injected dynamically but we create static structure to make it robust -->
+        </div>
+
+        <!-- BILLING SECTION -->
+        <div class="billing-panel">
+            <div class="order-header">
+                <h2>Your order</h2>
+                <span id="itemCount">0 items</span>
+            </div>
+            <div class="cart-items" id="cartList">
+                <div style="text-align: center; padding: 2rem 0; color: #b8a68b;">No items added yet</div>
+            </div>
+            <div class="totals">
+                <div class="total-row"><span>Subtotal</span><span id="subtotal">₹0.00</span></div>
+                <div class="total-row"><span>GST (5%)</span><span id="taxAmount">₹0.00</span></div>
+                <div class="total-row grand-total"><span>Total</span><span id="grandTotal">₹0.00</span></div>
+                <div class="tax-note">* includes 5% GST (café tax)</div>
+            </div>
+            <div class="bill-actions">
+                <button class="btn-primary" id="generateBillBtn">🧾 Generate Bill</button>
+                <button class="btn-secondary" id="resetTransactionBtn">⟳ New Transaction</button>
+            </div>
+            <div class="receipt-area" id="receiptDisplay">
+                <h4>📋 RECEIPT PREVIEW</h4>
+                <div id="receiptContent">Click "Generate Bill" to see digital receipt</div>
+            </div>
+        </div>
+    </div>
+    <footer>© The Daily Grind — Billing system | Smart cafe management</footer>
+</div>
+
+<script>
+    // ---------- CAFE MASTER MENU ----------
+    const MENU_DATA = {
+        "Hot Beverages": [
+            { id: "cappuccino", name: "Cappuccino", price: 180 },
+            { id: "latte", name: "Latte", price: 190 },
+            { id: "americano", name: "Americano", price: 150 },
+            { id: "hot_choco", name: "Hot Chocolate", price: 170 }
+        ],
+        "Cold Brews & Iced": [
+            { id: "iced_latte", name: "Iced Latte", price: 210 },
+            { id: "cold_brew", name: "Cold Brew", price: 220 },
+            { id: "frappe", name: "Caramel Frappe", price: 250 },
+            { id: "lemon_iced", name: "Iced Lemon Tea", price: 140 }
+        ],
+        "Bakery & Bites": [
+            { id: "croissant", name: "Butter Croissant", price: 120 },
+            { id: "choc_muffin", name: "Chocolate Muffin", price: 140 },
+            { id: "cheese_cake", name: "New York Cheesecake", price: 220 },
+            { id: "sandwich", name: "Grilled Paneer Sandwich", price: 190 }
+        ],
+        "Specials": [
+            { id: "affogato", name: "Affogato", price: 260 },
+            { id: "turmeric_latte", name: "Turmeric Latte", price: 200 },
+            { id: "protein_bar", name: "Protein Bar", price: 110 }
+        ]
+    };
+
+    // Cart state: { id, name, price, quantity }
+    let cart = [];
+
+    // Helper: save & render
+    function updateCartUI() {
+        const cartContainer = document.getElementById('cartList');
+        const itemCountSpan = document.getElementById('itemCount');
+        const subtotalSpan = document.getElementById('subtotal');
+        const taxSpan = document.getElementById('taxAmount');
+        const grandSpan = document.getElementById('grandTotal');
+
+        // total items count
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        itemCountSpan.innerText = `${totalItems} item${totalItems !== 1 ? 's' : ''}`;
+
+        if (cart.length === 0) {
+            cartContainer.innerHTML = `<div style="text-align: center; padding: 2rem 0; color: #b8a68b;">☕ Your cart is empty<br>← Click on any item</div>`;
+        } else {
+            cartContainer.innerHTML = '';
+            cart.forEach((item, idx) => {
+                const cartItemDiv = document.createElement('div');
+                cartItemDiv.className = 'cart-item';
+                cartItemDiv.innerHTML = `
+                    <div class="cart-details">
+                        <span class="cart-name">${escapeHTML(item.name)}</span>
+                        <span class="cart-price">₹${item.price} each</span>
+                    </div>
+                    <div class="cart-actions">
+                        <button class="qty-btn" data-idx="${idx}" data-delta="-1">−</button>
+                        <span class="cart-qty">${item.quantity}</span>
+                        <button class="qty-btn" data-idx="${idx}" data-delta="1">+</button>
+                        <button class="remove-btn" data-idx="${idx}" title="remove item">✕</button>
+                    </div>
+                `;
+                cartContainer.appendChild(cartItemDiv);
+            });
+
+            // attach event listeners to dynamic qty/remove buttons
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.getAttribute('data-idx'));
+                    const delta = parseInt(btn.getAttribute('data-delta'));
+                    if (!isNaN(idx) && !isNaN(delta)) {
+                        updateItemQuantity(idx, delta);
+                    }
+                });
+            });
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.getAttribute('data-idx'));
+                    if (!isNaN(idx)) {
+                        removeItemFromCart(idx);
+                    }
+                });
+            });
+        }
+
+        // calculate totals
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const tax = subtotal * 0.05;   // 5% GST
+        const grand = subtotal + tax;
+        subtotalSpan.innerText = `₹${subtotal.toFixed(2)}`;
+        taxSpan.innerText = `₹${tax.toFixed(2)}`;
+        grandSpan.innerText = `₹${grand.toFixed(2)}`;
+    }
+
+    function updateItemQuantity(index, delta) {
+        if (index < 0 || index >= cart.length) return;
+        const newQty = cart[index].quantity + delta;
+        if (newQty <= 0) {
+            // remove item
+            cart.splice(index, 1);
+        } else {
+            cart[index].quantity = newQty;
+        }
+        updateCartUI();
+    }
+
+    function removeItemFromCart(index) {
+        if (index >= 0 && index < cart.length) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+    }
+
+    function addToCart(item) {
+        const existingIndex = cart.findIndex(cartItem => cartItem.id === item.id);
+        if (existingIndex !== -1) {
+            cart[existingIndex].quantity += 1;
+        } else {
+            cart.push({
+                id: item.id,
+                name: item.name,
+                price: item.price,
+                quantity: 1
+            });
+        }
+        updateCartUI();
+        // subtle animation hint: could add but not needed
+    }
+
+    // clear cart fully
+    function clearCart() {
+        cart = [];
+        updateCartUI();
+        const receiptDiv = document.getElementById('receiptContent');
+        receiptDiv.innerHTML = 'Order cleared — add items & generate bill.';
+    }
+
+    // generate bill preview
+    function generateBill() {
+        if (cart.length === 0) {
+            document.getElementById('receiptContent').innerHTML = '⚠️ Cannot generate bill. Cart is empty. Add some delicious items!';
+            return;
+        }
+
+        const subtotal = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+        const tax = subtotal * 0.05;
+        const grand = subtotal + tax;
+        const now = new Date();
+        const formattedDate = now.toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short', year: 'numeric' });
+
+        let receiptHtml = `☕ THE DAILY GRIND CAFE ☕\n`;
+        receiptHtml += `--------------------------------\n`;
+        receiptHtml += `Date: ${formattedDate}\n`;
+        receiptHtml += `Bill No: #${Math.floor(Math.random() * 9000 + 1000)}\n`;
+        receiptHtml += `--------------------------------\n`;
+        receiptHtml += `ITEM            QTY  Price   Total\n`;
+        cart.forEach(item => {
+            const lineTotal = item.price * item.quantity;
+            const namePadded = (item.name.length > 14 ? item.name.slice(0,12)+'..' : item.name).padEnd(14);
+            receiptHtml += `${namePadded}  ${item.quantity}   ₹${item.price}   ₹${lineTotal.toFixed(2)}\n`;
+        });
+        receiptHtml += `--------------------------------\n`;
+        receiptHtml += `Subtotal :              ₹${subtotal.toFixed(2)}\n`;
+        receiptHtml += `GST (5%) :              ₹${tax.toFixed(2)}\n`;
+        receiptHtml += `TOTAL AMOUNT :          ₹${grand.toFixed(2)}\n`;
+        receiptHtml += `--------------------------------\n`;
+        receiptHtml += `* Thank you, visit again! *\n`;
+        receiptHtml += `  (digital receipt)      `;
+        
+        document.getElementById('receiptContent').innerHTML = receiptHtml.replace(/\n/g, '<br>');
+    }
+
+    // new transaction: reset cart and clear receipt preview to fresh state
+    function newTransaction() {
+        cart = [];
+        updateCartUI();
+        document.getElementById('receiptContent').innerHTML = 'Ready for new order — click on items to start billing.';
+    }
+
+    // sample order (demo)
+    function loadSampleOrder() {
+        cart = [];
+        // grab sample items: cappuccino, cheesecake, iced latte
+        const sampleIds = ["cappuccino", "cheese_cake", "iced_latte"];
+        const allItems = [];
+        for (let cat in MENU_DATA) {
+            allItems.push(...MENU_DATA[cat]);
+        }
+        sampleIds.forEach(id => {
+            const found = allItems.find(i => i.id === id);
+            if (found) {
+                const existing = cart.find(c => c.id === found.id);
+                if (existing) existing.quantity += 1;
+                else cart.push({ ...found, quantity: 1 });
+            }
+        });
+        // if cheesecake exists double check id mapping
+        const extraSample = allItems.find(i => i.id === "croissant");
+        if (extraSample && !cart.find(c => c.id === "croissant")) {
+            cart.push({ ...extraSample, quantity: 1 });
+        }
+        updateCartUI();
+        document.getElementById('receiptContent').innerHTML = 'Sample order loaded. Click "Generate Bill" to see receipt.';
+    }
+
+    // escapeHTML to prevent injection
+    function escapeHTML(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // render menu from MENU_DATA
+    function buildMenuUI() {
+        const menuPanel = document.getElementById('menuPanel');
+        menuPanel.innerHTML = '';
+        for (let [category, items] of Object.entries(MENU_DATA)) {
+            const catDiv = document.createElement('div');
+            catDiv.className = 'menu-category';
+            catDiv.innerHTML = `<h3>${category}</h3><div class="items-grid" id="grid-${category.replace(/\s/g, '')}"></div>`;
+            menuPanel.appendChild(catDiv);
+            const gridDiv = catDiv.querySelector('.items-grid');
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'menu-item';
+                itemDiv.setAttribute('data-id', item.id);
+                itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <span class="item-name">${escapeHTML(item.name)}</span>
+                        <span class="item-price">₹${item.price}</span>
+                    </div>
+                    <div class="item-add">+</div>
+                `;
+                itemDiv.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    addToCart(item);
+                });
+                gridDiv.appendChild(itemDiv);
+            });
+        }
+    }
+
+    // initialize event listeners and reset demo
+    function init() {
+        buildMenuUI();
+        updateCartUI();
+        // global buttons
+        document.getElementById('clearOrderBtn').addEventListener('click', clearCart);
+        document.getElementById('sampleOrderBtn').addEventListener('click', loadSampleOrder);
+        document.getElementById('generateBillBtn').addEventListener('click', generateBill);
+        document.getElementById('resetTransactionBtn').addEventListener('click', newTransaction);
+        // extra: set initial receipt message
+        document.getElementById('receiptContent').innerHTML = 'Click on any item to order → then generate bill.';
+    }
+
+    init();
+</script>
+</body>
+</html>
